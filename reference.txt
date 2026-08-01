@@ -1,0 +1,60 @@
+from datetime import time, timedelta, datetime
+
+from rest_framework import serializers
+
+from .models import Appointment
+
+
+class AppointmentSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Appointment
+        fields = "__all__"
+
+    def create(self, validated_data):
+
+        doctor_id = validated_data["doctor_id"]
+        appointment_date = validated_data["appointment_date"]
+
+        last_appointment = Appointment.objects.filter(
+            doctor_id=doctor_id,
+            appointment_date=appointment_date
+        ).order_by("-token_number").first()
+
+        # First Appointment
+        if last_appointment is None:
+
+            validated_data["token_number"] = 1
+            validated_data["appointment_time"] = time(10, 0)
+
+            return Appointment.objects.create(**validated_data)
+
+        # Next Token
+        next_token = last_appointment.token_number + 1
+
+        current_time = datetime.combine(
+            appointment_date,
+            last_appointment.appointment_time
+        )
+
+        next_time = current_time + timedelta(minutes=15)
+
+        # Skip Lunch Break
+        if next_time.time() == time(12, 30):
+            next_time = datetime.combine(
+                appointment_date,
+                time(13, 30)
+            )
+
+        # Working Hours End
+        if next_time.time() > time(15, 45):
+            raise serializers.ValidationError(
+                {
+                    "message": "No appointment slots available for this doctor on the selected date."
+                }
+            )
+
+        validated_data["token_number"] = next_token
+        validated_data["appointment_time"] = next_time.time()
+
+        return Appointment.objects.create(**validated_data)
