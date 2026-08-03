@@ -16,8 +16,8 @@ class Doctor(models.Model):
     available = models.BooleanField(default=True)
 
     def __str__(self):
-        return self.name
 
+        return self.name
 
 class Appointment(models.Model):
 
@@ -52,3 +52,4 @@ class Appointment(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
+

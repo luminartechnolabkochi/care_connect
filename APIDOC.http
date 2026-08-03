@@ -1,0 +1,16 @@
+#api call for listing all doctors
+###
+GET http://127.0.0.1:8000/api/doctors/
+
+#api call for adding doctor
+###
+POST http://127.0.0.1:8000/api/doctors/
+Content-Type: application/json
+
+{
+    "name":"krishnan",
+    "specialization":"nuero",
+    "experience":10,
+    "hospital":"daya",
+    "consultation_fee":550
+}
